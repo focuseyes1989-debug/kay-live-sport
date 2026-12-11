@@ -68,4 +68,4 @@ $('mobile-results').onclick=()=>{document.querySelector('[data-filter="results"]
 if($('mobile-search'))$('mobile-search').onclick=()=>{showMobileView('matches');updateMobileNavigation('search');$('search').focus();};
 new MutationObserver(()=>{if(!document.body.classList.contains('mobile-watch')&&document.activeElement!==$('search'))showMobileView('matches');}).observe(document.querySelector('.filters'),{subtree:true,attributes:true,attributeFilter:['class']});
 
-const liveNavigationLabel=document.createElement('strong');liveNavigationLabel.className='nav-live-label';liveNavigationLabel.textContent='LIVE';liveNavigationLabel.setAttribute('aria-hidden','true');$('mobile-live').querySelector('svg').replaceWith(liveNavigationLabel);
+if(!$('mobile-live').querySelector('.nav-live-label')){const liveNavigationLabel=document.createElement('strong');liveNavigationLabel.className='nav-live-label';liveNavigationLabel.textContent='LIVE';liveNavigationLabel.setAttribute('aria-hidden','true');$('mobile-live').querySelector('svg').replaceWith(liveNavigationLabel);}

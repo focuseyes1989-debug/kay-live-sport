@@ -19,6 +19,20 @@ const viewportUnits=text=>text.replaceAll('100dvh','var(--app-height,100vh)').re
 html=viewportUnits(html).replace('</head>','<link rel="stylesheet" href="/compat.css"></head>');
 if(edition==='Phone')html=html.replace('<head>','<head><script src="/phone-theme.js"></script>').replace('</head>','<link rel="stylesheet" href="/phone.css"></head>').replace('setMatchFilter(filter);if(filter!==\'results\')refresh();','filter=\'all\';setMatchFilter(filter);').replace('<script src="/lazy-loading.js"></script>','').replace('</body>','<script src="/phone.js"></script><script src="/phone-notifications.js"></script><script src="/phone-data.js"></script></body>');
 for(const name of ['mobile.css','tv.css'])fs.writeFileSync(path.join(out,name),viewportUnits(fs.readFileSync(path.join(out,name),'utf8')));
+if(edition==='Phone'){
+ // Render the final Phone shell before any application scripts can execute.
+ html=html.replace('<body>','<body class="phone-edition mobile-matches">');
+ const tabs=html.match(/<nav id="mobile-tabs"[\s\S]*?<\/nav>/);
+ if(!tabs)throw Error('Phone tabs were not generated');
+ const phoneTabs=tabs[0].replace(/(<button id="mobile-live"[^>]*>)<svg[\s\S]*?<\/svg>/,'$1<strong class="nav-live-label" aria-hidden="true">● LIVE</strong>');
+ html=html.replace(tabs[0],'').replace('<aside id="matches-sidebar">','<aside id="matches-sidebar">'+phoneTabs);
+ // Keep the layout and saved theme ready even when WebView subresources are slow.
+ html=html.replace('<script src="/phone-theme.js"></script>','<script>'+fs.readFileSync(path.join(out,'phone-theme.js'),'utf8')+'</script>');
+ html=html.replace(/<link rel="stylesheet" href="\/([^"]+)">/g,(tag,name)=>{
+  const file=path.join(out,name);
+  return fs.existsSync(file)?'<style>'+fs.readFileSync(file,'utf8')+'</style>':tag;
+ });
+}
 if(edition==='TV'){
  html=html.replace('<body>','<body class="phone-edition mobile-matches">');
  const tabs=html.match(/<nav id="mobile-tabs"[\s\S]*?<\/nav>/);
